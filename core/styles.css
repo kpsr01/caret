@@ -1,0 +1,731 @@
+.caret-btn {
+  font-family: inherit;
+  transition: opacity 0.15s ease, transform 0.15s ease, filter 0.15s ease, background 0.15s ease;
+  -webkit-font-smoothing: antialiased;
+  width: 32px;
+  height: 32px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.caret-btn:hover {
+  filter: brightness(1.1);
+  transform: scale(1.05);
+}
+
+/* Platform-specific trigger button styles */
+body[data-caret-site="chatgpt"] .caret-btn {
+  background: linear-gradient(135deg, #10a37f 0%, #0d8a6c 100%);
+  color: #fff;
+  border-radius: 10px;
+  margin: 0;
+}
+
+body[data-caret-site="claude"] .caret-btn {
+  background: linear-gradient(135deg, #d97757 0%, #c4694d 100%);
+  color: #fdfaf6;
+  border-radius: 8px;
+}
+
+body[data-caret-site="gemini"] .caret-btn {
+  background: linear-gradient(135deg, #a8c7fa 0%, #669df6 100%);
+  color: #041e49;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(102, 157, 246, 0.3);
+}
+
+body[data-caret-site="deepseek"] .caret-btn {
+  background: linear-gradient(135deg, #4D6BFE 0%, #3b54d9 100%);
+  color: #fff;
+  border-radius: 8px;
+  margin: 0 6px;
+  box-shadow: 0 2px 8px rgba(77, 107, 254, 0.35);
+}
+
+/* ChatGPT inline panel expansion styles */
+body[data-caret-site="chatgpt"] [data-caret-inline-root="true"] {
+  display: block !important;
+  width: 100% !important;
+  max-height: none !important;
+  overflow: visible !important;
+  flex: 1 1 auto !important;
+}
+
+/* Caret UI Modal */
+#caret-ui-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 2147483647;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease-out;
+  color: #e2e4f0;
+}
+
+#caret-ui-overlay.caret-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#caret-ui-modal {
+  position: absolute; /* positioned by JS */
+  width: 420px;
+  background: #11131a;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  display: none; /* JS makes it flex before positioning */
+  flex-direction: column;
+  transform: translateY(10px) scale(0.97);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+#caret-ui-overlay.caret-active #caret-ui-modal {
+  transform: translateY(0) scale(1);
+}
+
+.caret-ui-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.caret-ui-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #8b8e9f;
+  text-transform: uppercase;
+}
+
+.caret-ui-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.caret-ui-badge {
+  background: rgba(255,255,255,0.06);
+  padding: 3px 6px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.caret-ui-badge-icon {
+  width: 12px; height: 12px;
+  fill: currentColor;
+}
+
+.caret-ui-close {
+  background: none; border: none; padding: 4px; cursor: pointer; color: #8b8e9f; transition: color 0.15s;
+}
+.caret-ui-close:hover { color: #fff; }
+
+.caret-ui-question {
+  font-size: 15px;
+  font-weight: 500;
+  color: #e2e4f0;
+  margin-bottom: 20px;
+  line-height: 1.4;
+  margin-top: 0;
+}
+
+.caret-ui-question .caret-badge {
+  color: #929ebd;
+  font-family: ui-monospace, Menlo, Monaco, "Cascadia Mono", "Segoe UI Mono", "Roboto Mono", "Oxygen Mono", "Ubuntu Sans Mono", "Fira Mono", "Droid Sans Mono", "Courier New", monospace;
+  background: rgba(146, 158, 189, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+/* Options */
+.caret-ui-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.caret-ui-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #191b24;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.caret-ui-option:hover {
+  background: #20232f;
+}
+
+.caret-ui-option[data-selected="true"] {
+  background: rgba(251, 192, 45, 0.08);
+  border-color: rgba(251, 192, 45, 0.4);
+}
+
+.caret-ui-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px; height: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #7b7d98;
+}
+
+.caret-ui-option[data-selected="true"] .caret-ui-letter {
+  background: #fbc02d;
+  color: #000;
+}
+
+.caret-ui-option-text {
+  font-size: 13px;
+  color: #c7c9d8;
+  font-weight: 400;
+}
+
+.caret-ui-option[data-selected="true"] .caret-ui-option-text {
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Actions */
+.caret-ui-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.caret-ui-actions-left {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #7b7d98;
+  font-size: 12px;
+}
+
+.caret-ui-key {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  color: #929ebd;
+}
+
+.caret-ui-btn-continue {
+  background: #fff;
+  color: #000;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.caret-ui-btn-continue:hover {
+  opacity: 0.9;
+}
+.caret-ui-btn-continue .caret-ui-key {
+  background: rgba(0,0,0,0.1);
+  color: #000;
+}
+
+/* Footer / Input area */
+.caret-ui-footer {
+  background: #0d0e12;
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.caret-ui-main-input-wrapper {
+  background: #14161c;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.caret-ui-main-input-wrapper input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 10px 14px;
+  color: #fff;
+  font-size: 13px;
+  outline: none;
+}
+.caret-ui-main-input-wrapper input::placeholder {
+  color: #5d6075;
+}
+
+.caret-ui-footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.caret-ui-plan {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fbc02d;
+}
+
+.caret-ui-model-tag {
+  background: rgba(255,255,255,0.05);
+  color: #c7c9d8;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.caret-ui-footer-tools {
+  display: flex;
+  gap: 8px;
+  color: #7b7d98;
+}
+.caret-ui-footer-tools button {
+  background: none; border: none; padding: 4px; color: currentcolor; cursor: pointer; transition: color 0.15s;
+}
+.caret-ui-footer-tools button:hover {
+  color: #e2e4f0;
+}
+
+.caret-ui-main-input-wrapper input::placeholder {
+  color: #5d6075;
+}
+
+.caret-ui-generate-btn {
+  background: #a9a1fc;
+  color: #0d0926;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.caret-ui-footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.caret-ui-plan {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fbc02d;
+}
+
+.caret-ui-model-tag {
+  background: #1e202d;
+  color: #929ebd;
+  padding: 6px 12px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.caret-ui-model-dot {
+  width: 8px; height: 8px;
+  background: #8e7bf7;
+  border-radius: 4px;
+}
+
+.caret-ui-main-input-wrapper {
+  background: #08090c;
+  border-radius: 12px;
+  border: 1px solid #232533;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.caret-ui-main-input-wrapper input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+
+.caret-ui-main-input-wrapper input::placeholder {
+  color: #5d6075;
+}
+
+.caret-ui-generate-btn {
+  background: #a9a1fc;
+  color: #0d0926;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.caret-ui-generate-btn:hover {
+  opacity: 0.9;
+}
+
+/* ============================================================================
+   SITE-SPECIFIC OVERRIDES
+   
+   Platform-native styling for the modal overlay fallback.
+   Primary styling happens in Shadow DOM (inject.js), but these provide
+   backup styling for the modal overlay if used.
+   ============================================================================ */
+
+/* -------------------------------------------------------------------------
+   CHATGPT THEME
+   - Söhne font family (OpenAI's custom typeface)
+   - Teal accent color (#10a37f)
+   - Rounded, soft aesthetic
+   - Dark mode default
+   ------------------------------------------------------------------------- */
+body[data-caret-site="chatgpt"] #caret-ui-modal {
+  background: #2f2f2f;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  color: #ececf1;
+  font-family: Söhne, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  backdrop-filter: none;
+}
+body[data-caret-site="chatgpt"] .caret-ui-body {
+  background: transparent;
+}
+body[data-caret-site="chatgpt"] .caret-ui-topbar {
+  color: rgba(236, 236, 241, 0.6);
+}
+body[data-caret-site="chatgpt"] .caret-ui-footer {
+  background: #212121;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+body[data-caret-site="chatgpt"] .caret-ui-option {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+body[data-caret-site="chatgpt"] .caret-ui-option:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(16, 163, 127, 0.5);
+}
+body[data-caret-site="chatgpt"] .caret-ui-option[data-selected="true"] {
+  background: rgba(16, 163, 127, 0.12);
+  border-color: #10a37f;
+}
+body[data-caret-site="chatgpt"] .caret-ui-option[data-selected="true"] .caret-ui-letter {
+  background: #10a37f;
+  color: #fff;
+}
+body[data-caret-site="chatgpt"] .caret-ui-option[data-selected="true"] .caret-ui-option-text {
+  color: #10a37f;
+}
+body[data-caret-site="chatgpt"] .caret-ui-main-input-wrapper {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+body[data-caret-site="chatgpt"] .caret-ui-main-input-wrapper:focus-within {
+  border-color: rgba(16, 163, 127, 0.5);
+  box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.15);
+}
+body[data-caret-site="chatgpt"] .caret-ui-generate-btn {
+  background: #10a37f;
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(16, 163, 127, 0.25);
+}
+body[data-caret-site="chatgpt"] .caret-ui-generate-btn:hover {
+  filter: brightness(1.08);
+}
+body[data-caret-site="chatgpt"] .caret-ui-btn-continue {
+  background: #ececf1;
+  color: #0d0d0d;
+  border-radius: 10px;
+}
+body[data-caret-site="chatgpt"] .caret-ui-letter {
+  border-radius: 6px;
+}
+
+/* -------------------------------------------------------------------------
+   CLAUDE THEME
+   - System fonts with refined weights
+   - Warm terracotta/coral accent (#d97757)
+   - Earth-tone palette (cream, brown, warm grays)
+   - Soft, literary aesthetic
+   ------------------------------------------------------------------------- */
+body[data-caret-site="claude"] #caret-ui-modal {
+  background: #2a2521;
+  border: 1px solid #40382f;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.32);
+  color: #e8e4dc;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+  backdrop-filter: none;
+}
+body[data-caret-site="claude"] .caret-ui-topbar {
+  color: rgba(232, 228, 220, 0.6);
+}
+body[data-caret-site="claude"] .caret-ui-footer {
+  background: #221e1b;
+  border-top: 1px solid rgba(255, 248, 240, 0.08);
+}
+body[data-caret-site="claude"] .caret-ui-option {
+  background: rgba(255, 248, 240, 0.04);
+  border: 1px solid rgba(255, 248, 240, 0.1);
+  border-radius: 10px;
+}
+body[data-caret-site="claude"] .caret-ui-option:hover {
+  background: rgba(255, 248, 240, 0.08);
+  border-color: rgba(217, 119, 87, 0.4);
+}
+body[data-caret-site="claude"] .caret-ui-option[data-selected="true"] {
+  background: rgba(217, 119, 87, 0.1);
+  border-color: #d97757;
+}
+body[data-caret-site="claude"] .caret-ui-option[data-selected="true"] .caret-ui-letter {
+  background: #d97757;
+  color: #fdfaf6;
+}
+body[data-caret-site="claude"] .caret-ui-option[data-selected="true"] .caret-ui-option-text {
+  color: #e8a88a;
+}
+body[data-caret-site="claude"] .caret-ui-main-input-wrapper {
+  background: rgba(255, 248, 240, 0.04);
+  border: 1px solid rgba(255, 248, 240, 0.12);
+  border-radius: 10px;
+}
+body[data-caret-site="claude"] .caret-ui-main-input-wrapper:focus-within {
+  border-color: rgba(217, 119, 87, 0.5);
+  box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.12);
+}
+body[data-caret-site="claude"] .caret-ui-generate-btn {
+  background: #d97757;
+  color: #fdfaf6;
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(217, 119, 87, 0.2);
+}
+body[data-caret-site="claude"] .caret-ui-btn-continue {
+  background: #e8e4dc;
+  color: #2a2521;
+  border-radius: 8px;
+}
+body[data-caret-site="claude"] .caret-ui-letter {
+  border-radius: 5px;
+}
+body[data-caret-site="claude"] .caret-ui-plan {
+  color: #d97757;
+}
+
+/* -------------------------------------------------------------------------
+   GEMINI THEME
+   - Google Sans font family
+   - Soft blue accent (#a8c7fa / #669df6)
+   - Pill-shaped elements (large border-radius)
+   - Material Design 3 aesthetic
+   ------------------------------------------------------------------------- */
+body[data-caret-site="gemini"] #caret-ui-modal {
+  background: #1e1f20;
+  border: 1px solid #3c4043;
+  border-radius: 24px;
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+  color: #e3e3e3;
+  font-family: "Google Sans", "Google Sans Text", Roboto, -apple-system, sans-serif;
+  backdrop-filter: none;
+}
+body[data-caret-site="gemini"] .caret-ui-topbar {
+  color: rgba(227, 227, 227, 0.6);
+}
+body[data-caret-site="gemini"] .caret-ui-footer {
+  background: #131314;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0 0 24px 24px;
+}
+body[data-caret-site="gemini"] .caret-ui-option {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+body[data-caret-site="gemini"] .caret-ui-option:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(168, 199, 250, 0.3);
+}
+body[data-caret-site="gemini"] .caret-ui-option[data-selected="true"] {
+  background: rgba(168, 199, 250, 0.15);
+  border-color: transparent;
+}
+body[data-caret-site="gemini"] .caret-ui-option[data-selected="true"] .caret-ui-letter {
+  background: #a8c7fa;
+  color: #041e49;
+}
+body[data-caret-site="gemini"] .caret-ui-option[data-selected="true"] .caret-ui-option-text {
+  color: #a8c7fa;
+}
+body[data-caret-site="gemini"] .caret-ui-main-input-wrapper {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+}
+body[data-caret-site="gemini"] .caret-ui-main-input-wrapper:focus-within {
+  border-color: rgba(168, 199, 250, 0.5);
+  box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.15);
+}
+body[data-caret-site="gemini"] .caret-ui-generate-btn {
+  background: #a8c7fa;
+  color: #041e49;
+  border-radius: 20px;
+  font-weight: 600;
+}
+body[data-caret-site="gemini"] .caret-ui-generate-btn:hover {
+  background: #b8d4fb;
+}
+body[data-caret-site="gemini"] .caret-ui-btn-continue {
+  background: #e3e3e3;
+  color: #1e1f20;
+  border-radius: 20px;
+}
+body[data-caret-site="gemini"] .caret-ui-letter {
+  border-radius: 8px;
+}
+body[data-caret-site="gemini"] .caret-ui-plan {
+  color: #a8c7fa;
+}
+body[data-caret-site="gemini"] .caret-ui-model-dot {
+  background: #a8c7fa;
+}
+
+/* -------------------------------------------------------------------------
+   DEEPSEEK THEME
+   - Inter font family
+   - Electric blue accent (#4D6BFE)
+   - Sharp, modern corners
+   - Tech-forward, minimalist aesthetic
+   ------------------------------------------------------------------------- */
+body[data-caret-site="deepseek"] #caret-ui-modal {
+  background: #1a1b1e;
+  border: 1px solid #2d2f36;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  color: #e5e5e5;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  backdrop-filter: none;
+}
+body[data-caret-site="deepseek"] .caret-ui-topbar {
+  color: rgba(229, 229, 229, 0.55);
+}
+body[data-caret-site="deepseek"] .caret-ui-footer {
+  background: #131417;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+body[data-caret-site="deepseek"] .caret-ui-option {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+body[data-caret-site="deepseek"] .caret-ui-option:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(77, 107, 254, 0.4);
+}
+body[data-caret-site="deepseek"] .caret-ui-option[data-selected="true"] {
+  background: rgba(77, 107, 254, 0.12);
+  border-color: #4D6BFE;
+}
+body[data-caret-site="deepseek"] .caret-ui-option[data-selected="true"] .caret-ui-letter {
+  background: #4D6BFE;
+  color: #fff;
+}
+body[data-caret-site="deepseek"] .caret-ui-option[data-selected="true"] .caret-ui-option-text {
+  color: #7b93fe;
+}
+body[data-caret-site="deepseek"] .caret-ui-main-input-wrapper {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+body[data-caret-site="deepseek"] .caret-ui-main-input-wrapper:focus-within {
+  border-color: rgba(77, 107, 254, 0.5);
+  box-shadow: 0 0 0 2px rgba(77, 107, 254, 0.15);
+}
+body[data-caret-site="deepseek"] .caret-ui-generate-btn {
+  background: #4D6BFE;
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(77, 107, 254, 0.3);
+}
+body[data-caret-site="deepseek"] .caret-ui-generate-btn:hover {
+  filter: brightness(1.1);
+}
+body[data-caret-site="deepseek"] .caret-ui-btn-continue {
+  background: #e5e5e5;
+  color: #1a1b1e;
+  border-radius: 8px;
+}
+body[data-caret-site="deepseek"] .caret-ui-letter {
+  border-radius: 4px;
+}
+body[data-caret-site="deepseek"] .caret-ui-plan {
+  color: #4D6BFE;
+}
+body[data-caret-site="deepseek"] .caret-ui-model-dot {
+  background: #4D6BFE;
+}
+
